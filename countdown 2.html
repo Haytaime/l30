@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compte à rebours</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .warning {
+            color: #ff0000;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
+        }
+
+        #countdown {
+            color: #ff0000;
+            font-size: 100px;
+            font-weight: bold;
+            text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000, 0 0 60px #ff0000;
+            margin: 40px 0;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 8px;
+        }
+
+        .separator {
+            color: #ff0000;
+            opacity: 0.8;
+            margin: 0 10px;
+        }
+
+        .time-labels {
+            display: flex;
+            justify-content: center;
+            gap: 100px;
+            margin-top: 20px;
+        }
+
+        .label {
+            font-size: 20px;
+            color: #ff4444;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .alert {
+            color: #ff4444;
+            font-size: 24px;
+            margin-top: 40px;
+            animation: blink 1s step-start infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .expired {
+            color: #ff0000;
+            font-size: 60px;
+            font-weight: bold;
+            text-shadow: 0 0 30px #ff0000, 0 0 60px #ff0000;
+            animation: flash 0.5s ease-in-out infinite;
+        }
+
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .warning {
+                font-size: 20px;
+            }
+            
+            #countdown {
+                font-size: 60px;
+                letter-spacing: 4px;
+            }
+            
+            .time-labels {
+                gap: 40px;
+            }
+            
+            .label {
+                font-size: 14px;
+            }
+            
+            .alert {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="warning">⚠ ALERTE CRITIQUE ⚠</div>
+        <div id="countdown"></div>
+        <div class="alert">TEMPS RESTANT</div>
+    </div>
+
+    <script>
+        // Durée du compte à rebours : 6 heures
+        const countdownDuration = 6 * 60 * 60 * 1000;
+        
+        // Récupérer ou définir l'heure de fin
+        let endTime = localStorage.getItem('countdownEndTime');
+        
+        if (!endTime) {
+            endTime = new Date().getTime() + countdownDuration;
+            localStorage.setItem('countdownEndTime', endTime);
+        } else {
+            endTime = parseInt(endTime);
+        }
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = endTime - now;
+
+            if (distance < 0) {
+                document.getElementById('countdown').innerHTML = 
+                    '<div class="expired">TEMPS ÉCOULÉ</div>';
+                document.querySelector('.alert').style.display = 'none';
+                return;
+            }
+
+            const hours = Math.floor(distance / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('countdown').innerHTML = 
+                `${String(hours).padStart(2, '0')}<span class="separator">:</span>${String(minutes).padStart(2, '0')}<span class="separator">:</span>${String(seconds).padStart(2, '0')}`;
+            
+            // Ajouter les labels si pas déjà présents
+            if (!document.querySelector('.time-labels')) {
+                const labelsDiv = document.createElement('div');
+                labelsDiv.className = 'time-labels';
+                labelsDiv.innerHTML = `
+                    <div class="label">HEURES</div>
+                    <div class="label">MINUTES</div>
+                    <div class="label">SECONDES</div>
+                `;
+                document.querySelector('.container').insertBefore(labelsDiv, document.querySelector('.alert'));
+            }
+        }
+
+        // Mise à jour toutes les secondes
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // Optionnel : Reset du compteur (décommenter si nécessaire)
+        // localStorage.removeItem('countdownEndTime');
+    </script>
+</body>
+</html>
